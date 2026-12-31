@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Scan E-Waste — e-Patong</title>
+  <link rel="stylesheet" href="../css/style.css">
+  <link rel="stylesheet" href="../css/scan-levels.css?v=2">
+  <link rel="stylesheet" href="../css/live-guide.css?v=1">
+  <link rel="stylesheet" href="../css/multi-angle.css?v=2">
+  <link rel="stylesheet" href="../css/clean.css?v=2">   <!-- LAST: it tidies up what the files above set -->
+</head>
+<body>
+
+<!-- ── NAVBAR ── -->
+<nav class="navbar">
+  <div class="navbar-inner">
+    <a href="/" class="navbar-logo"><span class="e">e-</span>Patong</a>
+    <button class="navbar-toggle" id="nav-toggle"><span></span><span></span><span></span></button>
+    <div class="navbar-links" id="nav-links">
+      <a href="/pages/scan.html" class="active">Scan</a>
+      <a href="/pages/dashboard.html" class="nav-auth-only">Dashboard</a>
+      <a href="/pages/catalog.html" class="nav-auth-only">Rewards</a>
+      <a href="/pages/info.html">E-Waste Info</a>
+    </div>
+    <div class="navbar-auth" id="nav-auth"></div>
+  </div>
+</nav>
+
+<!-- ── PAGE HEADER ── -->
+<div class="page-header">
+  <div class="container">
+    <h1>📷 Scan Your E-Waste</h1>
+    <p>Take or upload a photo. The AI names the item, checks its condition and shows its value.</p>
+    <div class="flex items-center gap-2 mt-2">
+      <span id="model-status" class="text-sm" style="color:var(--gray)">⏳ Loading AI model...</span>
+    </div>
+  </div>
+</div>
+
+<main class="container section" style="padding-top:2rem">
+
+  <!-- Demo Mode Banner -->
+  <div class="demo-banner hidden" id="demo-banner">
+    <span>⚡</span>
+    <div>
+      <strong>Demo Mode Active</strong> — Results are made up for testing.
+      Nothing is saved and no points are given.
+      <a href="/admin/#accuracy" style="color:var(--orange);text-decoration:underline">How to add your model (admin) →</a>
+    </div>
+  </div>
+
+  <div class="scan-layout">
+    <!-- Left: Image Input -->
+    <div>
+      <!-- Scan type: Quick = 1 photo (as always), Accurate = front and back of the same item -->
+      <div class="mode-toggle" role="group" aria-label="Scan type">
+        <button type="button" class="mode-btn active" data-scan-mode="quick" aria-pressed="true">
+          <span class="mode-title">⚡ Quick scan</span>
+          <span class="mode-sub">1 photo</span>
+        </button>
+        <button type="button" class="mode-btn" data-scan-mode="accurate" aria-pressed="false">
+          <span class="mode-title">🎯 Accurate scan</span>
+          <span class="mode-sub">Front + back · more reliable</span>
+        </button>
+      </div>
+
+      <div class="scan-box" id="scan-box">
+        <!-- Camera video feed -->
+        <video id="camera-video" class="hidden" autoplay playsinline
+               style="width:100%;height:340px;object-fit:cover;border-radius:var(--radius)"></video>
+        <!-- Image preview -->
+        <img id="preview-img" class="hidden" alt="Preview" style="width:100%;height:340px;object-fit:contain;border-radius:var(--radius)">
+        <!-- Placeholder -->
+        <div class="scan-placeholder" id="scan-placeholder">
+          <div class="scan-placeholder-icon">♻️</div>
+          <strong style="color:var(--white)">No image selected</strong>
+          <p>Upload a photo or use your camera to scan an e-waste item</p>
+        </div>
+        <!-- Live guide badge (camera only): the words are in the panel below, so screen readers skip this -->
+        <div class="live-badge hidden" id="live-badge" aria-hidden="true">
+          <span class="live-dot"></span><span id="live-badge-text"></span>
+        </div>
+      </div>
+
+      <!-- Live guide (camera only): RED = not sure yet, GREEN = ready to capture -->
+      <div class="live-panel hidden" id="live-panel">
+        <div class="live-status" role="status" aria-live="polite">
+          <span class="live-dot" aria-hidden="true"></span>
+          <div class="live-words">
+            <div class="live-title" id="live-title"></div>
+            <div class="live-text" id="live-text"></div>
+          </div>
+        </div>
+        <div class="live-meter-row" aria-hidden="true">
+          <div class="live-meter" title="The white mark is the level needed to be ready">
+            <div class="live-meter-fill" id="live-meter-fill"></div>
+            <div class="live-meter-cut" id="live-meter-cut"></div>
+          </div>
+          <div class="live-best" id="live-best"></div>
+        </div>
+      </div>
+
+      <!-- Accurate scan: the 2 steps (front, back) -->
+      <div class="angle-panel hidden" id="angle-panel">
+        <div class="angle-head" role="status" aria-live="polite">
+          <div class="angle-title" id="angle-title"></div>
+          <div class="angle-hint" id="angle-hint"></div>
+          <div class="angle-needed" id="angle-needed"></div>
+        </div>
+        <div class="angle-slots" id="angle-slots"></div>
+        <div class="angle-msg hidden" id="angle-msg" role="alert"></div>
+      </div>
+
+      <!-- Controls -->
+      <div class="scan-controls mt-3">
+        <label for="file-input" class="btn btn-outline">
+          📁 Upload Image
+        </label>
+        <input type="file" id="file-input" accept="image/*" class="hidden">
+
+        <button class="btn btn-ghost" id="start-camera-btn">📷 Use Camera</button>
+        <button class="btn btn-ghost hidden" id="stop-camera-btn">✕ Stop Camera</button>
+        <button class="btn btn-ghost hidden" id="camera-scan-btn">📸 Capture & Scan</button>
+      </div>
+
+      <button class="btn btn-primary btn-full mt-2" id="scan-btn" style="font-size:1rem;padding:.85rem">
+        🔍 Scan Now
+      </button>
+
+      <!-- Only visitors see this; it disappears when signed in -->
+      <p class="guest-hint login-cta" id="guest-notice" data-logged-in-hide>
+        Scanning as a guest. <a href="/api/auth/google">Sign in with Google</a> to earn points and keep your history.
+      </p>
+    </div>
+
+    <!-- Right: Results Panel -->
+    <div>
+      <!-- Initial placeholder -->
+      <div id="result-placeholder" class="card" style="text-align:center;padding:3rem 2rem">
+        <div style="font-size:3rem;margin-bottom:1rem">🤖</div>
+        <h3 style="color:var(--white)">Results will appear here</h3>
+        <p class="mt-1">Scan or upload an e-waste photo to see classification, condition, scrap value, and earn points.</p>
+      </div>
+      <!-- Result panel (populated by JS) -->
+      <div id="result-panel" class="hidden"></div>
+    </div>
+  </div>
+
+  <!-- What can be scanned: folded away until someone asks -->
+  <details class="cat-details">
+    <summary>What can I scan?</summary>
+    <div class="cat-chips"><span class="cat-chip">📱 Mobile Phone</span><span class="cat-chip">💻 Laptop</span><span class="cat-chip">📱 Tablet</span><span class="cat-chip">🔋 Battery</span><span class="cat-chip">🔌 Charger/Adapter</span><span class="cat-chip">🖥️ Circuit Board</span><span class="cat-chip">🖥️ Monitor/Display</span><span class="cat-chip">⌨️ Keyboard</span><span class="cat-chip">🖱️ Mouse</span><span class="cat-chip">📺 Television</span></div>
+    <p class="cat-note">
+      🔎 Anything else — something that isn't on this list, or isn't e-waste at all — shows up as
+      <strong style="color:var(--white)">Other</strong>. It earns no points, but we'll tell you how to dispose of it.
+    </p>
+  </details>
+
+</main>
+
+<footer class="footer">
+  <p>© 2026 <strong>e-Patong</strong> — EVSU Information Technology Department · Developed for <strong>Brgy. 49 Youngfield</strong>, Tacloban City</p>
+</footer>
+
+<div id="toast-container"></div>
+
+<!-- TensorFlow.js + Teachable Machine -->
+<!-- Library versions are PINNED (these are the versions "latest" gave us when we tested),
+     so a new release on the CDN can't change or break the scanner by surprise. -->
+<script src="https://cdn.jsdelivr.net/npm/@tensorflow/tfjs@4.22.0/dist/tf.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@teachablemachine/image@0.8.5/dist/teachablemachine-image.min.js"></script>
+<script src="../js/api.js?v=5"></script>
+<script src="../js/auth.js"></script>
+<script src="../js/chat.js"></script>
+<script src="../js/condition-rules.js?v=1"></script>
+<script src="../js/photo-quality.js?v=1"></script>
+<script src="../js/live-guide.js?v=2"></script>
+<script src="../js/multi-angle.js?v=2"></script>
+<script src="../js/scan.js?v=9"></script>
+<script src="../js/scan-angles.js?v=2"></script>
+</body>
+</html>

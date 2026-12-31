@@ -1,0 +1,77 @@
+/* ============================================================
+   e-Patong — Admin layout: a grouped sidebar instead of 12 tabs in a row
+   Loaded AFTER admin.css. The buttons are the same .admin-tab buttons
+   as before (so admin.js did not change); only their place and look changed.
+   ============================================================ */
+.admin-layout {
+  display: grid; grid-template-columns: 232px minmax(0, 1fr); gap: 1.75rem;
+  padding-top: 1.5rem; padding-bottom: 3rem; align-items: start;
+}
+
+/* ── Sidebar ── */
+.admin-sidebar { position: sticky; top: 76px; max-height: calc(100vh - 92px); overflow-y: auto; }
+.admin-sidebar .admin-tabs {
+  display: flex; flex-direction: column; gap: 0.15rem; overflow: visible;
+  margin: 0; padding: 0.75rem; border: 1px solid var(--border); border-radius: var(--radius); background: var(--bg-card);
+}
+.admin-title { padding: 0.25rem 0.6rem 0.6rem; font-weight: 800; color: var(--white); font-size: 1.05rem; }
+.admin-group {
+  margin: 0.9rem 0 0.25rem; padding: 0 0.6rem; font-size: 0.7rem; font-weight: 700;
+  letter-spacing: 0.08em; text-transform: uppercase; color: var(--gray-dark);
+}
+.admin-sidebar .admin-tab {
+  display: flex; align-items: center; gap: 0.5rem; width: 100%; text-align: left;
+  padding: 0.55rem 0.7rem; border-radius: var(--radius-sm); border: 1px solid transparent;
+  font-size: 0.9rem; white-space: nowrap;
+}
+.admin-sidebar .admin-tab.active { background: var(--accent-dim); color: var(--accent); border-color: rgba(46, 204, 113, 0.35); font-weight: 700; }
+.admin-sidebar .tab-badge { margin-left: auto; }
+.admin-menu-toggle { display: none; }
+
+/* ── Main area ── */
+.admin-main { min-width: 0; }
+.admin-h2 { color: var(--white); font-size: 1.4rem; margin-bottom: 1rem; }
+.admin-h3 { color: var(--white); font-size: 1rem; margin: 1.75rem 0 0.7rem; }
+
+/* Overview: what needs attention + shortcuts */
+.attention-list { display: grid; gap: 0.6rem; }
+.attention-item {
+  display: flex; align-items: center; justify-content: space-between; gap: 1rem; flex-wrap: wrap;
+  padding: 0.8rem 1rem; border-radius: var(--radius-sm); border: 1px solid var(--border); background: var(--bg-card); color: var(--offwhite);
+}
+.attention-item.todo { border-color: rgba(231, 76, 60, 0.5); background: rgba(231, 76, 60, 0.08); }
+.attention-item.ok   { color: var(--gray); }
+.attention-item .btn { white-space: nowrap; }
+.shortcut-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: 0.75rem; }
+.shortcut {
+  display: flex; align-items: center; gap: 0.6rem; padding: 0.85rem 1rem; cursor: pointer; font: 600 0.92rem 'Inter', sans-serif;
+  border-radius: var(--radius-sm); border: 1px solid var(--border); background: var(--bg-card); color: var(--white); transition: var(--transition);
+}
+.shortcut:hover { border-color: var(--accent); background: var(--accent-dim); }
+.shortcut span { font-size: 1.2rem; }
+
+/* Tables always scroll inside their own box instead of widening the page */
+.admin-main .table-wrapper, .admin-main #logs-table, .admin-main #users-table { max-width: 100%; overflow-x: auto; }
+.admin-main .grid-4 { grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); }
+.admin-toolbar { flex-wrap: wrap; gap: 0.75rem; }
+
+/* ── Phones and small tablets: the sidebar becomes one "Menu" button ── */
+@media (max-width: 900px) {
+  .admin-layout { grid-template-columns: 1fr; gap: 1rem; padding-top: 1rem; }
+  .admin-sidebar { position: static; max-height: none; overflow: visible; }
+  .admin-menu-toggle {
+    display: flex; align-items: center; gap: 0.6rem; width: 100%; padding: 0.8rem 1rem; cursor: pointer;
+    background: var(--bg-card); color: var(--white); border: 1px solid var(--border); border-radius: var(--radius);
+    font: 700 1rem 'Inter', sans-serif; text-align: left;
+  }
+  .admin-menu-toggle .admin-menu-caret { margin-left: auto; color: var(--accent); transition: transform 0.15s ease; }
+  .admin-menu-toggle[aria-expanded="true"] .admin-menu-caret { transform: rotate(180deg); }
+  .admin-sidebar .admin-tabs { display: none; margin-top: 0.5rem; }
+  .admin-sidebar .admin-tabs.open { display: flex; }
+  .admin-title { display: none; }                       /* the Menu button already names the section */
+  .admin-sidebar .admin-tab { padding: 0.75rem 0.8rem; font-size: 1rem; }
+}
+@media (prefers-reduced-motion: reduce) { .admin-menu-toggle .admin-menu-caret { transition: none; } }
+
+/* the Quick-vs-Accurate card sits under the accuracy numbers: give it some air */
+.admin-main .accuracy-card { margin-top: 1rem; }

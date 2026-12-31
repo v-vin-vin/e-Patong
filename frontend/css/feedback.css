@@ -1,0 +1,5 @@
+.feedback-card { max-width: 560px; margin: 0 auto; }
+.stars { display: flex; gap: .25rem; }
+.stars button { background: none; border: 0; cursor: pointer; font-size: 2rem; color: var(--gray); }
+.stars button.on { color: #f1c40f; }
+.feedback-card textarea { min-height: 130px; resize: vertical; }

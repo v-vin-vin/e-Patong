@@ -1,0 +1,386 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Admin — e-Patong</title>
+  <link rel="stylesheet" href="/css/style.css">
+  <link rel="stylesheet" href="/css/clean.css?v=1">
+  <link rel="stylesheet" href="/admin/admin.css?v=2">
+  <link rel="stylesheet" href="/admin/admin-layout.css?v=1">
+</head>
+<body>
+
+<!-- Same navbar as your other pages. The "Admin" link is added by auth.js for admins only. -->
+<nav class="navbar">
+  <div class="navbar-inner">
+    <a href="/" class="navbar-logo"><span class="e">e-</span>Patong</a>
+    <button class="navbar-toggle" id="nav-toggle"><span></span><span></span><span></span></button>
+    <div class="navbar-links" id="nav-links">
+      <a href="/pages/scan.html">Scan</a>
+      <a href="/pages/dashboard.html" class="nav-auth-only">Dashboard</a>
+      <a href="/pages/catalog.html" class="nav-auth-only">Rewards</a>
+      <a href="/pages/info.html">E-Waste Info</a>
+    </div>
+    <div class="navbar-auth" id="nav-auth"></div>
+  </div>
+</nav>
+
+<!-- Shown for a moment while we check who you are -->
+<div id="auth-loading">
+  <div class="container section" style="padding-top:5rem;text-align:center">
+    <div class="spinner" style="margin:0 auto"></div>
+    <p class="mt-3" style="color:var(--gray)">Checking admin access…</p>
+  </div>
+</div>
+
+<!-- Friendly message if somehow a non-admin gets here. The SERVER is the real lock. -->
+<div id="admin-denied" class="hidden">
+  <div class="container section" style="padding-top:4rem;text-align:center">
+    <div style="font-size:3.5rem;margin-bottom:1rem">🚫</div>
+    <h1 style="color:var(--white)">Access denied</h1>
+    <p class="mt-2">This area is for e-Patong admins only.</p>
+    <div class="mt-4"><a href="/" class="btn btn-primary">← Back to Home</a></div>
+  </div>
+</div>
+
+<div id="admin-content" class="hidden">
+
+  <div class="container admin-layout">
+
+    <!-- Navigation: grouped, always visible on a computer, a single "Menu" button on a phone -->
+    <aside class="admin-sidebar">
+      <button class="admin-menu-toggle" id="admin-menu-toggle" type="button" aria-expanded="false" aria-controls="admin-tabs">
+        <span aria-hidden="true">☰</span>
+        <span id="admin-current">📊 Overview</span>
+        <span class="admin-menu-caret" aria-hidden="true">▾</span>
+      </button>
+      <nav class="admin-tabs" id="admin-tabs" aria-label="Admin sections">
+        <div class="admin-title">🛠️ Admin</div>
+        <button class="admin-tab active" data-tab="overview">📊 Overview</button>
+
+        <div class="admin-group">Inbox</div>
+        <button class="admin-tab" data-tab="chat">💬 Chat <span class="tab-badge hidden" id="chat-tab-badge"></span></button>
+
+        <button class="admin-tab" data-tab="feedback">⭐ Feedback</button>
+
+        <div class="admin-group">Scans</div>
+        <button class="admin-tab" data-tab="scans">📷 All scans</button>
+        <button class="admin-tab" data-tab="photos">🖼️ Scan photos</button>
+        <button class="admin-tab" data-tab="reviews">🔍 Review scans</button>
+        <button class="admin-tab" data-tab="accuracy">📈 Accuracy</button>
+        <button class="admin-tab" data-tab="confidence">🎯 Confidence levels</button>
+
+        <div class="admin-group">Rewards</div>
+        <button class="admin-tab" data-tab="rewards">🎁 Rewards</button>
+        <button class="admin-tab" data-tab="categories">♻️ E-waste values</button>
+        <button class="admin-tab" data-tab="vouchers">🎟️ Vouchers</button>
+
+        <div class="admin-group">People</div>
+        <button class="admin-tab" data-tab="users">👥 Users</button>
+        <button class="admin-tab" data-tab="logs">📝 Activity log</button>
+      </nav>
+    </aside>
+
+    <main class="admin-main">
+
+    <!-- ── OVERVIEW ───────────────────────────────────────── -->
+    <section id="panel-overview" class="admin-panel">
+      <h2 class="admin-h2">Overview</h2>
+      <div class="grid-4" id="stats-grid"></div>
+
+      <h3 class="admin-h3">Needs your attention</h3>
+      <div id="attention" class="attention-list"><div class="attention-item">Checking…</div></div>
+
+      <h3 class="admin-h3">Shortcuts</h3>
+      <div class="shortcut-grid">
+        <button type="button" class="shortcut" data-go="chat"><span>💬</span> Open chat</button>
+        <button type="button" class="shortcut" data-go="vouchers"><span>🎟️</span> Check a voucher</button>
+        <button type="button" class="shortcut" data-go="rewards"><span>🎁</span> Manage rewards</button>
+        <button type="button" class="shortcut" data-go="scans"><span>📷</span> Latest scans</button>
+      </div>
+    </section>
+
+    <!-- ── CHAT (registered users + guests) ───────────────── -->
+    <section id="panel-chat" class="admin-panel hidden">
+      <div class="admin-toolbar">
+        <h2>Chat</h2>
+        <div class="chat-filters" id="chat-filters" role="group" aria-label="Show conversations">
+          <button class="btn btn-sm active" data-chat-filter="all">All <span class="count-pill" id="chat-count-all"></span></button>
+          <button class="btn btn-sm" data-chat-filter="registered">👤 Registered <span class="count-pill" id="chat-count-registered"></span></button>
+          <button class="btn btn-sm" data-chat-filter="guest">🕶️ Guests <span class="count-pill" id="chat-count-guest"></span></button>
+        </div>
+      </div>
+      <p class="text-sm mb-2">Messages from signed-in users and from guests. Guests are shown as <strong>Guest #number</strong> — the system knows nothing else about them. The red numbers are messages you have not opened yet.</p>
+      <div class="chat-layout" id="chat-layout">
+        <aside class="chat-side">
+          <form class="admin-search chat-search" id="chat-search">
+            <input class="form-input" type="search" maxlength="100" placeholder="Search a registered user" aria-label="Search registered users">
+          </form>
+          <div id="chat-list" class="chat-list"></div>
+        </aside>
+        <div class="chat-main" id="chat-main">
+          <div class="chat-placeholder" id="chat-placeholder">
+            <div style="font-size:2.5rem">💬</div>
+            <p>Pick a conversation on the left.</p>
+          </div>
+          <div class="chat-thread hidden" id="chat-thread">
+            <div class="chat-thread-head">
+              <button class="btn btn-ghost btn-sm chat-back" id="chat-back" type="button">← Back</button>
+              <div class="chat-thread-who" id="chat-thread-who"></div>
+            </div>
+            <div class="chat-thread-messages" id="chat-thread-messages" aria-live="polite"></div>
+            <div class="alert alert-error hidden" id="chat-thread-error" style="margin:0 0.75rem 0.5rem"></div>
+            <form class="chat-reply" id="chat-reply">
+              <textarea class="form-input" id="chat-reply-input" rows="2" maxlength="1000" placeholder="Write a reply… (Enter to send, Shift+Enter for a new line)" aria-label="Your reply"></textarea>
+              <button class="btn btn-primary" type="submit" id="chat-reply-send">Send</button>
+            </form>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ── REWARDS ────────────────────────────────────────── -->
+    <section id="panel-rewards" class="admin-panel hidden">
+      <div class="admin-toolbar">
+        <h2>Rewards</h2>
+        <button class="btn btn-primary btn-sm" data-action="add-reward">＋ Add reward</button>
+      </div>
+      <p class="text-sm mb-2">Rewards are never deleted. Turn one <strong>off</strong> to hide it from users (vouchers already redeemed keep working).</p>
+      <div id="rewards-table"></div>
+    </section>
+
+    <!-- ── E-WASTE VALUES ─────────────────────────────────── -->
+    <section id="panel-categories" class="admin-panel hidden">
+      <div class="admin-toolbar"><h2>E-waste values</h2></div>
+      <p class="text-sm mb-2">Change the peso value range and the points of each category. New numbers are used by the next scan.</p>
+      <div id="categories-table"></div>
+    </section>
+
+    <!-- ── VOUCHERS ───────────────────────────────────────── -->
+    <section id="panel-vouchers" class="admin-panel hidden">
+      <div class="admin-toolbar"><h2>Check a voucher</h2></div>
+      <form id="voucher-form" class="admin-search" style="max-width:520px" autocomplete="off">
+        <input class="form-input" id="voucher-code" type="text" maxlength="50"
+               placeholder="EPAT-XXXX-XXXX" aria-label="Voucher code" style="text-transform:uppercase">
+        <button class="btn btn-primary" type="submit">Check</button>
+      </form>
+      <div id="voucher-result"></div>
+    </section>
+
+    <!-- ── USERS ──────────────────────────────────────────── -->
+    <section id="panel-users" class="admin-panel hidden">
+      <div class="admin-toolbar">
+        <h2>Users</h2>
+        <form class="admin-search" id="users-search">
+          <input class="form-input" type="search" maxlength="100" placeholder="Search name or email" aria-label="Search users">
+          <button class="btn btn-ghost btn-sm" type="submit">Search</button>
+        </form>
+      </div>
+      <div id="users-table"></div>
+      <div id="users-pager" class="admin-pager"></div>
+    </section>
+
+    <!-- ── SCANS ──────────────────────────────────────────── -->
+    <section id="panel-scans" class="admin-panel hidden">
+      <div class="admin-toolbar">
+        <h2>Scans</h2>
+        <form class="admin-search" id="scans-search">
+          <input class="form-input" type="search" maxlength="100" placeholder="Search item, condition, or user" aria-label="Search scans">
+          <button class="btn btn-ghost btn-sm" type="submit">Search</button>
+        </form>
+      </div>
+      <div id="scans-table"></div>
+      <div id="scans-pager" class="admin-pager"></div>
+    </section>
+
+    <!-- ── SCAN PHOTOS (registered users, scans that earned points) ── -->
+    <section id="panel-photos" class="admin-panel hidden">
+      <div class="admin-toolbar">
+        <h2>Scan photos</h2>
+        <form class="admin-search" id="photos-search">
+          <input class="form-input" type="search" maxlength="100" placeholder="Search user or item" aria-label="Search scan photos">
+          <button class="btn btn-ghost btn-sm" type="submit">Search</button>
+        </form>
+      </div>
+      <p class="text-sm mb-2">Photos of scans that <strong>earned points</strong>, from <strong>registered users only</strong>. Guest photos and scans without points are never saved. An <strong>Accurate scan</strong> has 2 photos (front, back); older ones may also have a side photo. Click a photo to see all of them and the scan's details.</p>
+      <div id="photos-filter" class="review-summary"></div>
+      <div id="photos-grid"></div>
+      <div id="photos-pager" class="admin-pager"></div>
+    </section>
+
+    <!-- ── REVIEW SCANS (MEDIUM + LOW) ────────────────────── -->
+    <section id="panel-reviews" class="admin-panel hidden">
+      <div class="admin-toolbar">
+        <h2>Review scans</h2>
+        <div class="admin-search">
+          <select class="form-input" id="reviews-level" aria-label="Filter by level">
+            <option value="">All (Medium + Low + Other)</option>
+            <option value="medium">⚠️ Medium only</option>
+            <option value="low">❌ Low only</option>
+            <option value="other">🔎 Other (HIGH) only</option>
+          </select>
+        </div>
+      </div>
+      <p class="text-sm mb-2">Scans the AI was not sure about, and scans it called “Other” (not one of the 10 categories). Use them to improve the model later. These scans earned no points, so no photo is saved for them — only the guesses and numbers.</p>
+      <div id="reviews-summary" class="review-summary"></div>
+      <div id="reviews-table"></div>
+      <div id="reviews-pager" class="admin-pager"></div>
+    </section>
+
+    <!-- ── CONFIDENCE CUTOFFS ─────────────────────────────── -->
+    <section id="panel-confidence" class="admin-panel hidden">
+      <div class="admin-toolbar"><h2>Confidence levels</h2></div>
+      <p class="text-sm mb-2">The AI gives a confidence number for its best guess. These two cutoffs decide what happens to a scan. The server uses them for every scan.</p>
+      <div class="card cutoff-card">
+        <div class="form-group">
+          <label class="form-label" for="cut-low">LOW cutoff (%)</label>
+          <input class="form-input" id="cut-low" type="number" min="1" max="100" step="1" inputmode="numeric">
+          <div class="text-sm cell-muted">Below this → ❌ LOW. The item is not identified and earns no points.</div>
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="cut-high">HIGH cutoff (%)</label>
+          <input class="form-input" id="cut-high" type="number" min="1" max="100" step="1" inputmode="numeric">
+          <div class="text-sm cell-muted">At or above this → ✅ HIGH (normal result). Between the two → ⚠️ MEDIUM (the user picks a guess).</div>
+        </div>
+        <div id="cut-preview" class="cut-preview"></div>
+        <div id="cut-error" class="alert alert-error hidden mb-2"></div>
+        <button class="btn btn-primary" id="cut-save" data-action="save-cutoffs">Save cutoffs</button>
+        <p class="text-sm cell-muted mt-1" id="cut-updated"></p>
+      </div>
+    </section>
+
+    <!-- ── ACCURACY (user feedback) ───────────────────────── -->
+    <section id="panel-accuracy" class="admin-panel hidden">
+      <div class="admin-toolbar"><h2>Accuracy</h2></div>
+      <p class="text-sm mb-2">What users tell us: "Was this right?" on HIGH results, and which guess they pick on MEDIUM results. These are the users' own answers, not a lab test. Few answers means an unreliable number.</p>
+      <div class="grid-4" id="accuracy-cards"></div>
+      <div id="photos-accuracy"></div>
+      <h3 class="acc-heading">By category (HIGH scans that were rated)</h3>
+      <div id="accuracy-by-category"></div>
+      <h3 class="acc-heading">Most common mix-ups</h3>
+      <div id="accuracy-confusions"></div>
+      <h3 class="acc-heading">LOW scans: what users said they were</h3>
+      <div id="accuracy-low"></div>
+
+      <details class="more-block" id="model-setup" style="margin-top:2rem">
+        <summary>⚡ How to train and install an AI model (guide for the team)</summary>
+        <div class="more-body">
+          <p style="font-size:.9rem;color:var(--gray);margin-bottom:1rem">
+            e-Patong uses a Google Teachable Machine image model. To train a new one and add it:
+          </p>
+          <ol style="display:flex;flex-direction:column;gap:.7rem;padding-left:1.5rem">
+            <li style="font-size:.88rem;color:var(--gray)">Go to <a href="https://teachablemachine.withgoogle.com" target="_blank" style="color:var(--accent)">teachablemachine.withgoogle.com</a> and create a new <strong style="color:var(--white)">Image Project</strong>.</li>
+            <li style="font-size:.88rem;color:var(--gray)">Create <strong style="color:var(--white)">11 classes</strong>, one for each e-waste category (Mobile Phone, Laptop, Tablet, Battery, Charger/Adapter, Circuit Board, Monitor/Display, Keyboard, Mouse, Television) plus <strong style="color:var(--white)">Other</strong>. Class names must match exactly (the scanner refuses a model with an unknown class name, such as the default “Class 11”).</li>
+            <li style="font-size:.88rem;color:var(--gray)">Add as many photos as you can: <strong style="color:var(--white)">100 or more per class</strong> works much better than 30–50. Include <strong style="color:var(--white)">real phone photos</strong> in different lighting, backgrounds and distances, not only pictures from the internet. Keep about 20–30 photos per class aside as a test set the model never trains on.</li>
+            <li style="font-size:.88rem;color:var(--gray)">For <strong style="color:var(--white)">Other</strong>, add about as many photos as your biggest class, and mix two kinds: <strong style="color:var(--white)">electronics that are not in the 10</strong> (speaker, rice cooker, electric fan, headphones, camera, router, remote control, power strip, printer, game console…) and <strong style="color:var(--white)">things that are not e-waste</strong> (hands, tables, bottles, paper, clothes, food, empty rooms, plain backgrounds…). Don't put any of the 10 categories in Other.</li>
+            <li style="font-size:.88rem;color:var(--gray)">Click <strong style="color:var(--white)">Train Model</strong> and wait for training to complete.</li>
+            <li style="font-size:.88rem;color:var(--gray)">Click <strong style="color:var(--white)">Export Model → TensorFlow.js → Download</strong>. You get a ZIP file.</li>
+            <li style="font-size:.88rem;color:var(--gray)">Extract the ZIP and copy <code style="color:var(--accent)">model.json</code>, <code style="color:var(--accent)">metadata.json</code> and <code style="color:var(--accent)">weights.bin</code> into <code style="color:var(--accent)">frontend/assets/model/</code>.</li>
+            <li style="font-size:.88rem;color:var(--gray)">Reload the Scan page (Ctrl+F5). The model loads automatically.</li>
+          </ol>
+        </div>
+      </details>
+    </section>
+
+    <!-- ── SYSTEM FEEDBACK ── -->
+    <section id="panel-feedback" class="admin-panel hidden">
+      <div class="admin-toolbar"><h2>System feedback</h2></div>
+      <p class="text-sm mb-2" id="feedback-summary"></p>
+      <div id="feedback-list"></div>
+      <div class="admin-pager">
+        <button type="button" class="btn btn-ghost btn-sm" id="feedback-prev">Previous</button>
+        <span id="feedback-page"></span>
+        <button type="button" class="btn btn-ghost btn-sm" id="feedback-next">Next</button>
+      </div>
+    </section>
+
+    <!-- ── ACTIVITY LOG ───────────────────────────────────── -->
+    <section id="panel-logs" class="admin-panel hidden">
+      <div class="admin-toolbar"><h2>Activity log</h2></div>
+      <p class="text-sm mb-2">Everything an admin changed, newest first.</p>
+      <div id="logs-table"></div>
+      <div id="logs-pager" class="admin-pager"></div>
+    </section>
+
+    </main>
+  </div><!-- /.admin-layout -->
+</div>
+
+<!-- ── Add / Edit reward (uses your existing modal style) ─── -->
+<div class="modal-overlay hidden" id="reward-modal">
+  <div class="modal">
+    <button class="modal-close" data-action="close-reward" aria-label="Close">×</button>
+    <div class="modal-title" id="reward-modal-title">Add reward</div>
+
+    <div id="rw-error" class="alert alert-error hidden mb-2"></div>
+
+    <div class="form-group">
+      <label class="form-label" for="rw-name">Name</label>
+      <input class="form-input" id="rw-name" type="text" maxlength="255" placeholder="₱20 GCash Credit">
+    </div>
+    <div class="form-group">
+      <label class="form-label" for="rw-desc">Description</label>
+      <textarea class="form-input" id="rw-desc" maxlength="1000" placeholder="What the user gets"></textarea>
+    </div>
+    <div class="grid-2" style="gap:1rem">
+      <div class="form-group">
+        <label class="form-label" for="rw-type">Type</label>
+        <select class="form-input" id="rw-type">
+          <option value="gcash">GCash</option>
+          <option value="eload">E-Load</option>
+          <option value="voucher">Voucher</option>
+          <option value="discount">Discount</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label class="form-label" for="rw-value">Reward value</label>
+        <input class="form-input" id="rw-value" type="text" maxlength="100" placeholder="₱20">
+      </div>
+      <div class="form-group">
+        <label class="form-label" for="rw-points">Points required</label>
+        <input class="form-input" id="rw-points" type="number" min="1" max="1000000" step="1" inputmode="numeric">
+      </div>
+      <div class="form-group">
+        <label class="form-label" for="rw-emoji">Emoji</label>
+        <input class="form-input" id="rw-emoji" type="text" maxlength="8" placeholder="🎁">
+      </div>
+    </div>
+    <div class="form-group">
+      <label class="form-label" for="rw-stock">Stock</label>
+      <input class="form-input" id="rw-stock" type="number" min="0" max="1000000" step="1" inputmode="numeric">
+      <label class="check-row"><input type="checkbox" id="rw-unlimited"> Unlimited stock</label>
+    </div>
+
+    <div class="flex gap-2">
+      <button class="btn btn-ghost btn-full" data-action="close-reward">Cancel</button>
+      <button class="btn btn-primary btn-full" id="rw-save" data-action="save-reward">Save</button>
+    </div>
+  </div>
+</div>
+
+<!-- ── Photo viewer ─── -->
+<div class="modal-overlay hidden" id="photo-modal">
+  <div class="modal photo-modal">
+    <button class="modal-close" data-action="close-photo" aria-label="Close">×</button>
+    <div class="modal-title" id="photo-modal-title">Scan photo</div>
+    <img id="photo-modal-img" class="photo-modal-img" alt="Photo of the scanned e-waste item">
+    <div class="photo-thumbs hidden" id="photo-modal-thumbs" role="group" aria-label="Photos of this scan"></div>
+    <dl class="voucher-facts" id="photo-modal-facts"></dl>
+  </div>
+</div>
+
+<footer class="footer">
+  <p>© 2026 <strong>e-Patong</strong> — EVSU Information Technology Department · Developed for <strong>Brgy. 49 Youngfield</strong>, Tacloban City</p>
+</footer>
+
+<div id="toast-container"></div>
+<script src="/js/api.js"></script>
+<script src="/js/auth.js"></script>
+<script src="/admin/admin.js"></script>
+<script src="/admin/admin-chat.js"></script>
+<script src="/admin/admin-photos.js?v=2"></script>
+<script src="/admin/admin-feedback.js"></script>
+<script src="/admin/admin-nav.js"></script>
+</body>
+</html>

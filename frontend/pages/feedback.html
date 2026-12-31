@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Feedback — e-Patong</title>
+  <link rel="stylesheet" href="../css/style.css">
+  <link rel="stylesheet" href="../css/clean.css?v=1">
+  <link rel="stylesheet" href="../css/feedback.css">
+</head>
+<body>
+
+<nav class="navbar">
+  <div class="navbar-inner">
+    <a href="/" class="navbar-logo"><span class="e">e-</span>Patong</a>
+    <button class="navbar-toggle" id="nav-toggle"><span></span><span></span><span></span></button>
+    <div class="navbar-links" id="nav-links">
+      <a href="/pages/scan.html">Scan</a>
+      <a href="/pages/dashboard.html" class="nav-auth-only">Dashboard</a>
+      <a href="/pages/catalog.html" class="nav-auth-only">Rewards</a>
+      <a href="/pages/info.html">E-Waste Info</a>
+    </div>
+    <div class="navbar-auth" id="nav-auth"></div>
+  </div>
+</nav>
+
+<div class="page-header">
+  <div class="container">
+    <h1>💬 Feedback</h1>
+    <p>Tell us how e-Patong is working for you.</p>
+  </div>
+</div>
+
+<main class="container section" style="padding-top:2rem">
+  <div class="feedback-card">
+    <div id="feedback-note" role="status"></div>
+    <form id="feedback-form" class="card mt-2">
+      <div class="form-group">
+        <span class="form-label">Your rating</span>
+        <div class="stars"><button type="button" aria-label="1 star" aria-pressed="false">★</button><button type="button" aria-label="2 star" aria-pressed="false">★</button><button type="button" aria-label="3 star" aria-pressed="false">★</button><button type="button" aria-label="4 star" aria-pressed="false">★</button><button type="button" aria-label="5 star" aria-pressed="false">★</button></div>
+      </div>
+      <div class="form-group">
+        <label class="form-label" for="category">Topic</label>
+        <select class="form-input" id="category" name="category"><option>General</option><option>Scanning</option><option>Rewards</option><option>Problem or bug</option><option>Suggestion</option></select>
+      </div>
+      <div class="form-group">
+        <label class="form-label" for="message">Message</label>
+        <textarea class="form-input" id="message" name="message" maxlength="1000" required></textarea>
+      </div>
+      <button type="submit" class="btn btn-primary">Send feedback</button>
+    </form>
+  </div>
+</main>
+
+<footer class="footer">
+  <p>© 2026 <strong>e-Patong</strong> — EVSU Information Technology Department · Developed for <strong>Brgy. 49 Youngfield</strong>, Tacloban City</p>
+</footer>
+
+<div id="toast-container"></div>
+<script src="../js/api.js"></script>
+<script src="../js/auth.js"></script>
+<script src="../js/chat.js"></script>
+<script src="../js/feedback.js"></script>
+</body>
+</html>

@@ -1,0 +1,94 @@
+/* ============================================================
+   e-Patong — Live guide styles (the red / green light on the camera)
+   Loaded AFTER style.css on the scan page only.
+   Every state has a SHAPE and TEXT too, so it never depends on color alone:
+       wait  …      red  !      green  ✓      other (blue)  ?
+   States (set by js/scan.js):  live-wait  live-red  live-green  live-other
+   ============================================================ */
+
+/* ── The frame around the camera ── */
+.scan-box { transition: border-color 0.25s ease, box-shadow 0.25s ease; }
+.scan-box.live-wait  { border-style: solid; border-color: var(--gray-dark); }
+.scan-box.live-red   { border-style: solid; border-color: var(--red);
+                       box-shadow: 0 0 0 3px rgba(231, 76, 60, 0.28), 0 0 24px rgba(231, 76, 60, 0.25); }
+.scan-box.live-green { border-style: solid; border-color: var(--accent);
+                       box-shadow: 0 0 0 3px rgba(46, 204, 113, 0.35), 0 0 28px rgba(46, 204, 113, 0.35); }
+.scan-box.live-other { border-style: solid; border-color: #3498DB;
+                       box-shadow: 0 0 0 3px rgba(52, 152, 219, 0.30), 0 0 24px rgba(52, 152, 219, 0.25); }
+
+/* ── The round light (used in the badge and in the panel) ── */
+.live-dot {
+  flex: 0 0 auto; width: 20px; height: 20px; border-radius: 50%;
+  display: inline-flex; align-items: center; justify-content: center;
+  background: var(--gray-dark); color: var(--white);
+  font-size: 0.8rem; font-weight: 800; line-height: 1;
+}
+.live-wait  .live-dot::before { content: '…'; }
+.live-red   .live-dot         { background: var(--red); }
+.live-red   .live-dot::before { content: '!'; }
+.live-green .live-dot         { background: var(--accent); color: var(--bg); }
+.live-green .live-dot::before { content: '✓'; }
+.live-other .live-dot         { background: #3498DB; }
+.live-other .live-dot::before { content: '?'; }
+
+/* ── Small badge on top of the camera picture ── */
+.live-badge {
+  position: absolute; top: 0.7rem; left: 0.7rem; z-index: 2;
+  display: inline-flex; align-items: center; gap: 0.45rem;
+  padding: 0.35rem 0.8rem 0.35rem 0.4rem; border-radius: 999px;
+  background: rgba(0, 0, 0, 0.62); color: var(--white);
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  font-size: 0.82rem; font-weight: 700; -webkit-backdrop-filter: blur(4px); backdrop-filter: blur(4px);
+}
+.live-badge.hidden { display: none; }
+
+/* ── The panel under the camera ── */
+.live-panel {
+  margin-top: 0.9rem; padding: 0.85rem 1rem; border-radius: var(--radius);
+  background: var(--bg-card); border: 1px solid var(--border);
+  transition: background-color 0.25s ease, border-color 0.25s ease;
+}
+.live-panel.hidden { display: none; }
+.live-panel.live-red   { background: rgba(231, 76, 60, 0.10);  border-color: rgba(231, 76, 60, 0.45); }
+.live-panel.live-green { background: rgba(46, 204, 113, 0.12); border-color: rgba(46, 204, 113, 0.55); }
+.live-panel.live-other { background: rgba(52, 152, 219, 0.10); border-color: rgba(52, 152, 219, 0.45); }
+
+.live-status { display: flex; align-items: flex-start; gap: 0.75rem; }
+.live-status .live-dot { margin-top: 2px; }
+.live-title { font-weight: 700; color: var(--white); font-size: 1rem; }
+.live-text  { font-size: 0.88rem; color: var(--offwhite); margin-top: 0.15rem; }
+
+/* Meter: how sure the system is right now. The white mark = the level needed to be ready. */
+.live-meter-row { display: flex; align-items: center; gap: 0.75rem; margin-top: 0.75rem; flex-wrap: wrap; }
+.live-meter {
+  position: relative; flex: 1 1 140px; height: 8px; border-radius: 999px;
+  background: rgba(255, 255, 255, 0.12);
+}
+.live-meter-fill {
+  height: 100%; width: 0; border-radius: 999px; background: var(--gray-dark);
+  transition: width 0.3s ease, background-color 0.25s ease;
+}
+.live-red   .live-meter-fill { background: var(--red); }
+.live-green .live-meter-fill { background: var(--accent); }
+.live-other .live-meter-fill { background: #3498DB; }
+.live-meter-cut {
+  position: absolute; top: -3px; bottom: -3px; left: 85%; width: 2px; margin-left: -1px;
+  background: var(--white); opacity: 0.85; border-radius: 1px;
+}
+.live-best { font-size: 0.78rem; color: var(--gray); }
+
+/* ── The Capture button glows when the picture is ready ── */
+#camera-scan-btn.is-ready {
+  background: var(--accent); color: var(--bg); border-color: var(--accent);
+  animation: liveReadyPulse 1.4s ease-out infinite;
+}
+@keyframes liveReadyPulse {
+  0%   { box-shadow: 0 0 0 0 rgba(46, 204, 113, 0.55); }
+  70%  { box-shadow: 0 0 0 12px rgba(46, 204, 113, 0); }
+  100% { box-shadow: 0 0 0 0 rgba(46, 204, 113, 0); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  #camera-scan-btn.is-ready { animation: none; }
+  .scan-box, .live-panel, .live-meter-fill { transition: none; }
+}

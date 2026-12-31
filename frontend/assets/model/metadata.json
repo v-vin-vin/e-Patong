@@ -1,0 +1,27 @@
+{
+  "tfjsVersion": "4.22.0",
+  "tmVersion": "2.4.10",
+  "packageVersion": "0.8.5",
+  "packageName": "@teachablemachine/image",
+  "timeStamp": "2026-12-27T00:00:00.000Z",
+  "userMetadata": {
+    "backbone": "EfficientNet-B2 (Noisy Student, ImageNet)",
+    "trainedOn": "1057 e-Patong photos",
+    "retrained": "2026-12-27"
+  },
+  "modelName": "e-patong-efficientnet-b2",
+  "labels": [
+    "Mobile Phone",
+    "Laptop",
+    "Tablet",
+    "Battery",
+    "Charger/Adapter",
+    "Circuit Board",
+    "Monitor/Display",
+    "Keyboard",
+    "Mouse",
+    "Television",
+    "Other"
+  ],
+  "imageSize": 260
+}

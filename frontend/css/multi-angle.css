@@ -1,0 +1,90 @@
+/* ============================================================
+   e-Patong — Accurate scan (front and back) styles
+   Loaded AFTER style.css on the scan page only.
+   ============================================================ */
+
+/* ── Quick / Accurate switch ── */
+.mode-toggle { display: grid; grid-template-columns: 1fr 1fr; gap: 0.6rem; margin-bottom: 1rem; }
+.mode-btn {
+  display: flex; flex-direction: column; align-items: flex-start; gap: 0.1rem; text-align: left;
+  padding: 0.7rem 0.9rem; border-radius: var(--radius); cursor: pointer; font-family: inherit;
+  background: var(--bg-card); color: var(--gray); border: 1px solid var(--border);
+  transition: var(--transition);
+}
+.mode-btn:hover { border-color: var(--accent); color: var(--white); }
+.mode-btn:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+.mode-btn.active { background: var(--accent-dim); border-color: var(--accent); color: var(--white); }
+.mode-title { font-weight: 700; font-size: 0.95rem; }
+.mode-sub   { font-size: 0.78rem; color: var(--gray); }
+.mode-btn.active .mode-sub { color: var(--accent); }
+
+/* ── The 2 steps ── */
+.angle-panel {
+  margin-top: 0.9rem; padding: 0.9rem 1rem; border-radius: var(--radius);
+  background: var(--bg-card); border: 1px solid var(--border);
+}
+.angle-panel.hidden { display: none; }
+.angle-title  { font-weight: 700; color: var(--white); }
+.angle-hint   { font-size: 0.88rem; color: var(--offwhite); margin-top: 0.15rem; }
+.angle-needed { font-size: 0.8rem; color: var(--accent); margin-top: 0.25rem; font-weight: 600; }
+.angle-needed:empty { display: none; }
+
+.angle-slots { display: grid; grid-template-columns: repeat(2, 1fr); gap: 0.6rem; margin-top: 0.8rem; }
+.angle-slot {
+  display: flex; flex-direction: column; align-items: center; gap: 0.25rem; padding: 0.6rem 0.4rem;
+  background: var(--bg-mid); border: 2px dashed var(--border); border-radius: var(--radius-sm);
+  color: var(--offwhite); font-family: inherit; cursor: pointer; transition: var(--transition);
+}
+.angle-slot:hover { border-color: var(--accent); }
+.angle-slot:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+.angle-slot.active { border-style: solid; border-color: var(--accent); background: var(--accent-dim); }
+.angle-slot.filled { border-style: solid; border-color: rgba(46, 204, 113, 0.6); }
+.angle-slot.warn   { border-color: var(--orange); }
+
+.angle-pic {
+  width: 100%; aspect-ratio: 4 / 3; border-radius: 6px; overflow: hidden;
+  display: flex; align-items: center; justify-content: center;
+  background: rgba(255, 255, 255, 0.06); color: var(--gray); font-size: 1.6rem; font-weight: 800;
+}
+.angle-pic img { width: 100%; height: 100%; object-fit: cover; }
+.angle-name   { font-weight: 700; color: var(--white); font-size: 0.9rem; }
+.angle-status { font-size: 0.75rem; color: var(--gray); text-align: center; }
+.angle-slot.filled .angle-status { color: var(--accent); }
+.angle-slot.warn   .angle-status { color: var(--orange); }
+.angle-slot.active .angle-status { color: var(--accent); font-weight: 600; }
+.angle-retake { font-size: 0.72rem; color: var(--gray); min-height: 1em; }
+.angle-retake:empty { display: none; }
+
+.angle-msg {
+  margin-top: 0.7rem; padding: 0.55rem 0.8rem; border-radius: var(--radius-sm); font-size: 0.85rem;
+  color: var(--white); background: rgba(231, 76, 60, 0.14); border: 1px solid rgba(231, 76, 60, 0.4);
+}
+.angle-msg.hidden { display: none; }
+
+/* The Analyze button glows when both photos are in */
+#scan-btn.is-ready { animation: anglePulse 1.6s ease-out infinite; }
+@keyframes anglePulse {
+  0%   { box-shadow: 0 0 0 0 rgba(46, 204, 113, 0.5); }
+  70%  { box-shadow: 0 0 0 12px rgba(46, 204, 113, 0); }
+  100% { box-shadow: 0 0 0 0 rgba(46, 204, 113, 0); }
+}
+
+/* ── "Checked from 2 photos" on the result ── */
+.views-summary {
+  margin: 0.9rem 0; padding: 0.8rem 0.9rem; border-radius: var(--radius);
+  background: var(--bg-card); border: 1px solid var(--border);
+}
+.views-title { font-weight: 700; color: var(--white); font-size: 0.92rem; }
+.views-row   { display: grid; grid-template-columns: repeat(2, 1fr); gap: 0.5rem; margin-top: 0.6rem; }
+.views-item  { text-align: center; min-width: 0; }
+.views-thumb { width: 100%; aspect-ratio: 4 / 3; object-fit: cover; border-radius: 6px; border: 1px solid var(--border); }
+.views-label { font-size: 0.78rem; font-weight: 700; color: var(--white); margin-top: 0.25rem; }
+.views-guess { font-size: 0.74rem; color: var(--gray); overflow-wrap: anywhere; }
+.views-text  { margin-top: 0.6rem; font-size: 0.85rem; color: var(--offwhite); }
+
+@media (max-width: 480px) {
+  .mode-toggle { grid-template-columns: 1fr; }
+  .angle-slots, .views-row { gap: 0.4rem; }
+  .angle-name { font-size: 0.82rem; }
+}
+@media (prefers-reduced-motion: reduce) { #scan-btn.is-ready { animation: none; } }

@@ -1,0 +1,178 @@
+/* ============================================================
+   e-Patong — "Clean" layer: less clutter, easier to navigate
+   ------------------------------------------------------------
+   Loaded AFTER style.css on every page. It only changes spacing,
+   size and layout — no colors or branding — so it is safe to try
+   and easy to undo: remove the <link> to this file and the old
+   look is back.
+
+   What it does
+     1. Navigation: on a phone only the logo and the menu button
+        show; links + account are inside the menu.
+     2. Less empty space: smaller page headers, sections, footer.
+     3. Nothing sticks out sideways on a phone (wide tables scroll
+        inside their box, long scan history becomes cards).
+     4. Floating chat button is a small round icon (see chat.css).
+     5. Messages (toasts) show at the top so they never hide buttons.
+   ============================================================ */
+
+/* ── 1) Don't let wide content push the whole page sideways ── */
+html, body { max-width: 100%; overflow-x: hidden; }
+.dashboard-grid > *, .scan-layout > *, .grid-2 > *, .grid-3 > *, .grid-4 > *,
+.stats-row > *, .catalog-header-bar > * { min-width: 0; }   /* lets grid columns shrink */
+img, video, canvas, svg { max-width: 100%; }
+
+/* ── 2) Less empty space ── */
+.section { padding: 2.75rem 0; }
+.page-header { padding: 1.35rem 0; }
+.page-header h1 { font-size: 1.55rem; }
+.page-header p  { font-size: 0.92rem; margin-top: 0.25rem; max-width: 62ch; }
+.footer { padding: 1.1rem 1.25rem; font-size: 0.8rem; line-height: 1.6; }
+.footer p { margin: 0; }
+.footer p + p { margin-top: 0.15rem; }
+
+/* ── 3) Navigation ── */
+.navbar-links a { white-space: nowrap; }
+.navbar-auth .btn-sm { padding: 0.45rem 0.9rem; }
+.user-pill { padding-right: 0.6rem; }
+
+@media (max-width: 768px) {
+  .navbar { padding: 0 1rem; }
+  .navbar-inner { flex-wrap: wrap; height: auto; min-height: 56px; }
+  .navbar-logo   { order: 1; font-size: 1.35rem; }
+  .navbar-toggle { order: 3; margin-left: auto; padding: 0.75rem 0.5rem; }
+
+  /* the menu opens IN the page flow under the logo row (so nothing is cut off) */
+  .navbar-links {
+    order: 4; position: static; display: none; flex-basis: 100%;
+    background: none; border: none; padding: 0.25rem 0 0.4rem; gap: 0.15rem;
+  }
+  .navbar-links.open { display: flex; }
+  .navbar-links a { padding: 0.7rem 0.6rem; font-size: 1rem; }
+
+  /* account area: hidden until the menu is opened ... */
+  .navbar-auth {
+    order: 5; display: none; flex-basis: 100%; justify-content: space-between; align-items: center;
+    padding: 0.7rem 0 0.9rem; border-top: 1px solid var(--border);
+  }
+  .navbar-links.open + .navbar-auth { display: flex; }
+  /* ... except the "Sign in" button for visitors: it stays visible next to the menu button */
+  .navbar-auth:has(> .btn-google) { order: 2; display: flex; flex-basis: auto; margin-left: auto; padding: 0; border: none; }
+  .navbar-auth:has(> .btn-google) .btn-google { padding: 0.4rem 0.75rem; font-size: 0.8rem; }
+  .navbar-links.open + .navbar-auth:has(> .btn-google) { flex-basis: auto; }
+}
+
+/* ── 4) Floating chat button: a small round icon, set in chat.css ── */
+
+/* ── 5) Messages at the top, not over the buttons ── */
+#toast-container { top: 4.5rem; bottom: auto; right: 1rem; left: auto; pointer-events: none; }   /* empty space must never block a tap */
+#toast-container .toast { pointer-events: auto; }
+@media (max-width: 600px) { #toast-container { left: 0.75rem; right: 0.75rem; } }
+
+/* ── Home page ── */
+.btn { max-width: 100%; }
+.btn.login-cta { white-space: normal; text-align: center; }
+.hero { padding-top: 3.5rem; padding-bottom: 3rem; }
+.hero-stats { display: grid; grid-template-columns: repeat(4, auto); justify-content: start; gap: 1rem 2.25rem; margin-top: 1.75rem; }
+@media (max-width: 560px) { .hero-stats { grid-template-columns: repeat(2, 1fr); } }
+.hero-visual { opacity: 0.9; }
+@media (max-width: 800px) { .hero-visual { display: none; } }   /* the logo picture adds nothing on a phone */
+
+/* ── Scan page ── (on this page clean.css is loaded LAST so it wins over scan-levels / multi-angle) */
+.mode-toggle { margin-bottom: 0.75rem; }
+.mode-btn { padding: 0.55rem 0.8rem; }
+@media (max-width: 480px) {
+  .mode-toggle { grid-template-columns: 1fr 1fr; gap: 0.5rem; }              /* Quick | Accurate side by side */
+  .mode-btn { padding: 0.5rem 0.65rem; }
+  .mode-title { font-size: 0.88rem; }
+  .mode-sub { font-size: 0.7rem; }
+  .choices { flex-direction: row; }                                         /* answers wrap in a row (still 44 px tall to tap) */
+  .choice, .choice span { width: auto; }
+  .choice span { padding: 0.5rem 0.75rem; }
+}
+#model-status.is-ok { display: none; }                          /* "AI model loaded" is only news when something is wrong */
+.cat-details { margin-top: 2rem; }
+.cat-details > summary { cursor: pointer; color: var(--white); font-weight: 700; font-size: 1.05rem; list-style: none; display: flex; align-items: center; gap: 0.5rem; }
+.cat-details > summary::-webkit-details-marker { display: none; }
+.cat-details > summary::before { content: '▸'; color: var(--accent); transition: transform 0.15s ease; }
+.cat-details[open] > summary::before { transform: rotate(90deg); }
+.cat-details .cat-chips { display: flex; flex-wrap: wrap; gap: 0.5rem; margin-top: 1rem; }
+.cat-chip { background: var(--bg-card); border: 1px solid var(--border); border-radius: 999px; padding: 0.35rem 0.8rem; font-size: 0.85rem; color: var(--offwhite); }
+.cat-details .cat-note { margin-top: 0.8rem; font-size: 0.85rem; color: var(--gray); }
+.guest-hint { margin-top: 0.9rem; font-size: 0.85rem; color: var(--gray); }
+.guest-hint a { color: var(--accent); font-weight: 600; }
+
+/* Accurate scan: the 3 thumbnails ARE the preview, so the big picture box steps aside */
+body.angles-filled:not(.cam-on) #scan-box { display: none; }
+
+/* Result: value + points side by side, safety details folded away */
+.result-stats { display: grid; grid-template-columns: 1fr 1fr; gap: 0.75rem; margin: 0.9rem 0; }
+.result-stats .result-row {
+  display: flex; flex-direction: column; align-items: flex-start; gap: 0.2rem;
+  padding: 0.7rem 0.9rem; border: 1px solid var(--border); border-radius: var(--radius-sm); background: var(--bg-card);
+}
+.result-stats .result-row:last-child { border-bottom: 1px solid var(--border); }
+.result-stats .result-value { font-size: 1.05rem; font-weight: 700; }
+@media (max-width: 420px) { .result-stats { grid-template-columns: 1fr; } }
+
+.safety-details, .tips-details { margin: 0.9rem 0; border: 1px solid var(--border); border-radius: var(--radius-sm); background: var(--bg-card); }
+.safety-details > summary, .tips-details > summary {
+  cursor: pointer; list-style: none; padding: 0.7rem 0.9rem; display: flex; flex-wrap: wrap; align-items: center; gap: 0.4rem 0.8rem; color: var(--white); font-weight: 600; font-size: 0.92rem;
+}
+.safety-details > summary::-webkit-details-marker, .tips-details > summary::-webkit-details-marker { display: none; }
+.safety-details > summary::after, .tips-details > summary::after { content: '▾'; margin-left: auto; color: var(--accent); }
+.safety-details[open] > summary::after, .tips-details[open] > summary::after { content: '▴'; }
+.safety-details .hazard-mini { font-weight: 400; font-size: 0.8rem; color: var(--red); }
+.safety-details .safety-body, .tips-details .tips-body { padding: 0 0.9rem 0.9rem; }
+.safety-details .result-row { padding: 0.6rem 0; }
+.tips-details .photo-tips-box { margin: 0; border: none; background: none; padding: 0; }
+
+/* Accurate scan result: small, single-line photo strip instead of 3 big pictures */
+.views-summary { padding: 0.6rem 0.75rem; margin: 0.75rem 0; }
+.views-title { font-size: 0.85rem; }
+.views-row { display: flex; gap: 0.6rem; margin-top: 0.5rem; }
+.views-item { display: flex; align-items: center; gap: 0.45rem; text-align: left; flex: 1; }
+.views-thumb { width: 44px; height: 44px; aspect-ratio: auto; flex: 0 0 auto; }
+.views-label { margin: 0; font-size: 0.75rem; }
+.views-guess { font-size: 0.7rem; }
+.views-item > div { min-width: 0; }
+@media (max-width: 520px) { .views-row { flex-direction: column; } }
+
+/* ── Dashboard ── */
+.profile-card { padding: 1.25rem; }
+.stats-row { grid-template-columns: repeat(2, 1fr); margin-bottom: 1.25rem; }
+.cell-muted { color: var(--gray-dark); }
+@media (max-width: 640px) {
+  /* Scan history becomes a list of cards instead of a wide table */
+  .history-table thead { display: none; }
+  .history-table, .history-table tbody, .history-table tr, .history-table td { display: block; width: 100%; }
+  .history-table tr { padding: 0.8rem 0.9rem; border-top: 1px solid var(--border); display: grid; grid-template-columns: 1fr auto; gap: 0.3rem 0.75rem; }
+  .history-table td { padding: 0; border: none; }
+  .history-table td[data-label="Item"]   { grid-column: 1; font-size: 1rem; }
+  .history-table td[data-label="Points"] { grid-column: 2; grid-row: 1; text-align: right; }
+  .history-table td[data-label="Condition"] { grid-column: 1; }
+  .history-table td[data-label="Scrap Value"] { grid-column: 2; text-align: right; font-size: 0.85rem; }
+  .history-table td[data-label="Date"] { grid-column: 1 / -1; font-size: 0.78rem; }
+}
+
+/* ── Rewards ── */
+.catalog-header-bar { margin-bottom: 1rem; }
+.how-note { color: var(--gray); font-size: 0.88rem; margin: 0 0 1.5rem; }
+
+/* ── Info page ── */
+.info-category-card { padding: 1.1rem; }
+.info-category-icon { font-size: 1.9rem; margin-bottom: 0.4rem; }
+.info-more { margin-top: 0.7rem; }
+.info-more > summary { cursor: pointer; color: var(--accent); font-size: 0.85rem; font-weight: 600; list-style: none; }
+.info-more > summary::-webkit-details-marker { display: none; }
+.info-more > summary::before { content: '+ '; }
+.info-more[open] > summary::before { content: '− '; }
+.info-more > :not(summary) { margin-top: 0.6rem; }
+.more-block { margin-bottom: 0.9rem; border: 1px solid var(--border); border-radius: var(--radius); background: var(--bg-card); }
+.more-block > summary { cursor: pointer; list-style: none; padding: 0.95rem 1.1rem; color: var(--white); font-weight: 700; display: flex; align-items: center; gap: 0.6rem; }
+.more-block > summary::-webkit-details-marker { display: none; }
+.more-block > summary::after { content: '▾'; margin-left: auto; color: var(--accent); }
+.more-block[open] > summary::after { content: '▴'; }
+.more-block > .more-body { padding: 0 1.1rem 1.1rem; }
+
+@media (prefers-reduced-motion: reduce) { * { scroll-behavior: auto !important; } }

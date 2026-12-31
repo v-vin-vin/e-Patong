@@ -1,0 +1,219 @@
+/* ============================================================
+   e-Patong — Admin page extras
+   Loaded AFTER /css/style.css, so the colors, buttons, cards,
+   tables, badges and modal all come from your existing design.
+   This file only adds what the admin page needs (tabs, toolbar).
+   ============================================================ */
+
+/* Tabs: one row that scrolls sideways on a phone */
+.admin-tabs {
+  display: flex; gap: 0.5rem; overflow-x: auto;
+  padding-bottom: 0.5rem; margin-bottom: 1.5rem;
+  border-bottom: 1px solid var(--border);
+  -webkit-overflow-scrolling: touch;
+}
+.admin-tab {
+  flex: 0 0 auto; white-space: nowrap;
+  background: transparent; color: var(--gray);
+  border: 1px solid transparent; border-radius: var(--radius-sm);
+  padding: 0.5rem 1rem; font: 600 0.9rem 'Inter', sans-serif;
+  cursor: pointer; transition: var(--transition);
+}
+.admin-tab:hover { color: var(--white); background: var(--accent-dim); }
+.admin-tab.active { color: var(--accent); background: var(--accent-dim); border-color: var(--border); }
+
+/* Row with a title on the left and buttons / search on the right */
+.admin-toolbar {
+  display: flex; align-items: center; justify-content: space-between;
+  flex-wrap: wrap; gap: 0.75rem; margin-bottom: 1rem;
+}
+.admin-toolbar h2 { font-size: 1.3rem; color: var(--white); }
+.admin-search { display: flex; gap: 0.5rem; flex: 1 1 260px; max-width: 460px; }
+.admin-search .form-input { flex: 1; min-width: 0; }
+
+/* Page numbers under a table */
+.admin-pager {
+  display: flex; align-items: center; justify-content: center;
+  gap: 0.75rem; margin-top: 1rem; color: var(--gray); font-size: 0.85rem;
+}
+
+/* Small inputs inside the categories table */
+.cell-input { width: 7rem; padding: 0.4rem 0.6rem; font-size: 0.9rem; }
+td.actions { white-space: nowrap; }
+td.actions .btn { margin-right: 0.35rem; }
+.cell-muted { color: var(--gray); }
+
+/* Voucher result card */
+.voucher-result { margin-top: 1.25rem; }
+.voucher-result:hover { transform: none; }          /* keep the card still */
+.voucher-facts {
+  display: grid; grid-template-columns: repeat(2, 1fr);
+  gap: 0.75rem 1.5rem; margin: 1.25rem 0;
+}
+.voucher-facts dt { font-size: 0.78rem; color: var(--gray); text-transform: uppercase; letter-spacing: 0.04em; }
+.voucher-facts dd { color: var(--white); word-break: break-word; }
+
+/* Reward form inside the modal: scrolls on small screens */
+#reward-modal .modal { max-height: 92vh; overflow-y: auto; }
+textarea.form-input { resize: vertical; min-height: 80px; }
+select.form-input { appearance: auto; }
+.check-row { display: flex; align-items: center; gap: 0.5rem; margin-top: 0.5rem; color: var(--gray); font-size: 0.9rem; }
+.check-row input { width: 18px; height: 18px; accent-color: var(--accent); }
+
+/* Confidence settings + review summary */
+.cutoff-card { max-width: 620px; }
+.cutoff-card:hover { transform: none; }
+.cut-preview {
+  display: grid; gap: 0.4rem; margin: 1rem 0; padding: 0.85rem 1rem;
+  background: var(--bg-card2); border: 1px solid var(--border); border-radius: var(--radius-sm);
+  font-size: 0.9rem; color: var(--offwhite);
+}
+.review-summary { display: flex; flex-wrap: wrap; gap: 0.5rem; margin-bottom: 1rem; }
+.review-chip {
+  padding: 0.4rem 0.8rem; font-size: 0.85rem; color: var(--offwhite);
+  background: var(--bg-card); border: 1px solid var(--border); border-radius: 999px;
+}
+
+.acc-heading { color: var(--white); font-size: 1.05rem; margin: 1.75rem 0 0.75rem; }
+
+@media (max-width: 600px) {
+  .voucher-facts { grid-template-columns: 1fr; }
+  .admin-toolbar .btn { width: 100%; }
+  .admin-search { max-width: none; }
+  #toast-container { left: 1rem; right: 1rem; bottom: 1rem; }
+  .toast { min-width: 0; }
+}
+
+/* ============================================================
+   CHAT tab
+   ============================================================ */
+.tab-badge {
+  display: inline-block; min-width: 20px; padding: 0 6px; margin-left: 0.25rem;
+  background: var(--red); color: var(--white); border-radius: 999px;
+  font-size: 0.72rem; font-weight: 700; line-height: 20px; text-align: center;
+}
+.chat-filters { display: flex; gap: 0.5rem; flex-wrap: wrap; }
+.chat-filters .btn { background: var(--bg-card); color: var(--gray); border: 1px solid var(--border); }
+.chat-filters .btn:hover { color: var(--white); border-color: var(--accent); transform: none; }
+.chat-filters .btn.active { background: var(--accent-dim); color: var(--accent); border-color: var(--accent); }
+.count-pill { margin-left: 0.3rem; padding: 0 0.45rem; border-radius: 999px; background: var(--bg-mid); color: var(--gray); font-size: 0.75rem; }
+.count-pill:empty { display: none; }
+.count-pill.unread { background: var(--red); color: var(--white); font-weight: 700; }
+
+.chat-layout {
+  display: grid; grid-template-columns: 340px 1fr; gap: 1rem;
+  height: 560px; max-height: calc(100vh - 14rem); min-height: 420px;
+}
+.chat-side, .chat-main {
+  background: var(--bg-card); border: 1px solid var(--border); border-radius: var(--radius);
+  display: flex; flex-direction: column; min-height: 0; overflow: hidden;
+}
+/* flex: none — .chat-side is a column, so .admin-search's 260px basis would otherwise become the height */
+.chat-search { flex: none; max-width: none; padding: 0.75rem; border-bottom: 1px solid var(--border); }
+.chat-list { flex: 1; overflow-y: auto; }
+.chat-group {
+  position: sticky; top: 0; z-index: 1; padding: 0.45rem 0.9rem;
+  background: var(--bg-mid); color: var(--accent); font-size: 0.78rem; font-weight: 700;
+  text-transform: uppercase; letter-spacing: 0.04em; border-bottom: 1px solid var(--border);
+}
+.chat-item {
+  position: relative; display: flex; gap: 0.7rem; align-items: center; width: 100%; text-align: left;
+  padding: 0.7rem 0.9rem; background: transparent; border: none; border-bottom: 1px solid var(--border);
+  color: var(--offwhite); cursor: pointer; font-family: inherit; transition: var(--transition);
+}
+.chat-item:hover { background: var(--accent-dim); }
+.chat-item.active { background: var(--accent-dim); box-shadow: inset 3px 0 0 var(--accent); }
+.chat-avatar {
+  flex: 0 0 40px; height: 40px; width: 40px; border-radius: 50%; overflow: hidden;
+  background: var(--bg-mid); border: 1px solid var(--border);
+  display: flex; align-items: center; justify-content: center; font-weight: 700; color: var(--accent);
+}
+.chat-avatar img { width: 100%; height: 100%; object-fit: cover; }
+.chat-item-body { flex: 1; min-width: 0; }
+.chat-item-top { display: flex; justify-content: space-between; gap: 0.5rem; }
+.chat-item-top strong { color: var(--white); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.chat-item-time { color: var(--gray-dark); font-size: 0.72rem; white-space: nowrap; }
+.chat-item-sub, .chat-item-last { font-size: 0.78rem; color: var(--gray); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.chat-item-last.unread { color: var(--white); font-weight: 600; }
+.chat-unread {
+  flex: 0 0 auto; min-width: 20px; padding: 0 6px; background: var(--red); color: var(--white);
+  border-radius: 999px; font-size: 0.72rem; font-weight: 700; line-height: 20px; text-align: center;
+}
+
+.chat-placeholder { margin: auto; text-align: center; color: var(--gray); padding: 1rem; }
+.chat-thread { display: flex; flex-direction: column; flex: 1; min-height: 0; }
+.chat-thread.hidden { display: none; }
+.chat-thread-head {
+  display: flex; align-items: center; gap: 0.75rem; padding: 0.75rem 1rem;
+  border-bottom: 1px solid var(--border); background: var(--bg-mid);
+}
+.chat-thread-who { color: var(--white); min-width: 0; }
+.chat-thread-who strong { color: var(--white); }
+.chat-back { display: none; }
+.chat-thread-messages {
+  flex: 1; overflow-y: auto; padding: 1rem; display: flex; flex-direction: column; gap: 0.6rem; background: var(--bg);
+}
+.chat-msg { display: flex; flex-direction: column; max-width: 75%; }
+.chat-msg-user  { align-self: flex-start; align-items: flex-start; }
+.chat-msg-admin { align-self: flex-end;   align-items: flex-end; }
+.chat-msg-bubble { padding: 0.55rem 0.85rem; border-radius: 14px; font-size: 0.92rem; line-height: 1.45; white-space: pre-wrap; overflow-wrap: anywhere; }
+.chat-msg-user .chat-msg-bubble  { background: var(--bg-card2); color: var(--offwhite); border: 1px solid var(--border); border-bottom-left-radius: 4px; }
+.chat-msg-admin .chat-msg-bubble { background: var(--accent); color: var(--bg); border-bottom-right-radius: 4px; }
+.chat-msg-meta { font-size: 0.7rem; color: var(--gray-dark); margin-top: 2px; }
+.chat-reply { display: flex; gap: 0.5rem; align-items: flex-end; padding: 0.75rem; border-top: 1px solid var(--border); background: var(--bg-mid); }
+.chat-reply textarea { flex: 1; min-height: 44px; max-height: 120px; }
+
+/* Phones: show the list OR the conversation, not both */
+@media (max-width: 800px) {
+  .chat-layout { grid-template-columns: 1fr; height: calc(100vh - 13rem); }
+  .chat-layout .chat-main { display: none; }
+  .chat-layout.thread-open .chat-side { display: none; }
+  .chat-layout.thread-open .chat-main { display: flex; }
+  .chat-back { display: inline-flex; }
+}
+
+/* ============================================================
+   SCAN PHOTOS tab
+   ============================================================ */
+.photo-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); gap: 1rem; }
+.photo-card {
+  display: flex; flex-direction: column; text-align: left; padding: 0; overflow: hidden; cursor: pointer;
+  background: var(--bg-card); border: 1px solid var(--border); border-radius: var(--radius);
+  color: var(--offwhite); font-family: inherit; transition: var(--transition);
+}
+.photo-card:hover { border-color: var(--accent); transform: translateY(-2px); box-shadow: var(--shadow); }
+.photo-card:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+.photo-thumb { width: 100%; aspect-ratio: 4 / 3; object-fit: cover; background: var(--bg-mid); }
+.photo-card-body { padding: 0.75rem 0.9rem; display: grid; gap: 0.3rem; }
+.photo-card-title { color: var(--white); font-weight: 700; }
+.photo-card-row { display: flex; align-items: center; justify-content: space-between; gap: 0.5rem; flex-wrap: wrap; }
+.chip-x { background: none; border: none; color: var(--gray); cursor: pointer; margin-left: 0.35rem; font-size: 0.9rem; }
+.chip-x:hover { color: var(--white); }
+
+.photo-modal { max-width: 640px; max-height: 92vh; overflow-y: auto; }
+.photo-modal-img {
+  width: 100%; max-height: 52vh; object-fit: contain; background: #000;
+  border-radius: var(--radius-sm); margin-bottom: 0.5rem;
+}
+
+/* ============================================================
+   Multi-angle photos in the admin
+   ============================================================ */
+.accuracy-card { margin-bottom: 1rem; padding: 0.9rem 1.1rem; border-radius: var(--radius); background: var(--bg-card); border: 1px solid var(--border); }
+.accuracy-title { font-weight: 700; color: var(--white); margin-bottom: 0.5rem; }
+.accuracy-row { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0.4rem 1rem; padding: 0.3rem 0; border-top: 1px solid var(--border); }
+.accuracy-row:first-of-type { border-top: none; }
+.accuracy-row > span:first-child { min-width: 200px; color: var(--offwhite); }
+.accuracy-row strong { color: var(--accent); }
+
+.photo-thumbs { display: flex; gap: 0.5rem; margin-bottom: 0.75rem; }
+.photo-thumbs.hidden { display: none; }
+.photo-thumb-btn {
+  flex: 1; display: flex; flex-direction: column; align-items: center; gap: 0.2rem; padding: 0.3rem;
+  background: var(--bg-mid); border: 2px solid var(--border); border-radius: var(--radius-sm);
+  color: var(--gray); font: 600 0.78rem 'Inter', sans-serif; cursor: pointer; transition: var(--transition);
+}
+.photo-thumb-btn img { width: 100%; aspect-ratio: 4 / 3; object-fit: cover; border-radius: 4px; background: #000; }
+.photo-thumb-btn:hover { border-color: var(--accent); }
+.photo-thumb-btn.active { border-color: var(--accent); color: var(--accent); background: var(--accent-dim); }
+.photo-thumb-btn:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
